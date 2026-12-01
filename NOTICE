@@ -1,0 +1,15 @@
+# Third-party notices
+
+## vector-core
+
+`rust/vector-core` is vendored from [dqev/rustorizer](https://github.com/dqev/rustorizer), MIT licensed.
+
+Copyright (c) 2026 Dev Chauhan.
+
+Local changes:
+
+- `src/lib.rs` stubs `std::time::Instant` on `wasm32-unknown-unknown`, since the target has no clock in std.
+- `Cargo.toml` drops the dev-only `resvg` and `tiny-skia` dependencies and takes shared dependencies from this workspace.
+- Test fixtures are not included.
+
+The full license text is at `rust/vector-core/LICENSE`.
