@@ -73,24 +73,24 @@ export function Preview({
       }}
       className="contents"
     >
-      <section className="overflow-hidden rounded-3xl border bg-card">
+      <section className="overflow-hidden rounded-none border bg-card">
         <div className="flex h-12 items-center justify-between gap-3 border-b px-3">
           {image ? (
             <TabsList
               aria-label="Preview mode"
-              className="relative grid grid-cols-2 rounded-full border border-border/70 bg-muted p-0.5"
+              className="relative grid grid-cols-2 rounded-none border border-border/70 bg-muted p-0.5"
             >
-              <TabsIndicator className="preview-indicator absolute inset-y-0.5 rounded-full bg-control shadow-xs transition-transform duration-250 ease-smooth-out" />
+              <TabsIndicator className="preview-indicator absolute inset-y-0.5 rounded-none bg-control shadow-xs transition-transform duration-250 ease-smooth-out" />
               <TabsTab
                 value="original"
-                className="relative z-10 h-7 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out-strong aria-selected:text-foreground hover:text-foreground"
+                className="relative z-10 h-7 rounded-none px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out-strong aria-selected:text-foreground hover:text-foreground"
               >
                 Original
               </TabsTab>
               <TabsTab
                 value="vector"
                 disabled={!result}
-                className="relative z-10 h-7 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out-strong aria-disabled:opacity-40 disabled:opacity-40 aria-selected:text-foreground hover:text-foreground"
+                className="relative z-10 h-7 rounded-none px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out-strong aria-disabled:opacity-40 disabled:opacity-40 aria-selected:text-foreground hover:text-foreground"
               >
                 Vector
               </TabsTab>
@@ -156,7 +156,7 @@ export function Preview({
           ) : (
             <div className="absolute inset-0 grid cursor-pointer place-items-center p-6">
               <div className="flex max-w-sm flex-col items-center gap-5 text-center">
-                <div className="grid size-14 place-items-center rounded-2xl border bg-background">
+                <div className="grid size-14 place-items-center rounded-none border bg-background">
                   <ImagePlusIcon
                     className="size-5 text-muted-foreground"
                     strokeWidth={1.75}
@@ -184,8 +184,8 @@ export function Preview({
 
           {running ? (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-background/40">
-              <div className="h-0.5 w-40 overflow-hidden rounded-full bg-muted">
-                <div className="scrub-bar h-full w-1/3 rounded-full bg-foreground" />
+              <div className="h-0.5 w-40 overflow-hidden rounded-none bg-muted">
+                <div className="scrub-bar h-full w-1/3 rounded-none bg-foreground" />
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium" aria-live="polite">
@@ -202,7 +202,7 @@ export function Preview({
           ) : null}
 
           {dragging ? (
-            <div className="absolute inset-2 z-30 grid place-items-center rounded-2xl border-2 border-dashed border-ring/60 bg-background/80">
+            <div className="absolute inset-2 z-30 grid place-items-center rounded-none border-2 border-dashed border-ring/60 bg-background/80">
               <p className="text-sm font-medium text-foreground">Release to load</p>
             </div>
           ) : null}

@@ -24,6 +24,8 @@ ui-sdk parts are unstyled. Style them with Tailwind using their real state attri
 - Motion uses the tokens in `global.css`: `ease-out-strong`, `ease-smooth-out`, `ease-in-out-strong`. UI transitions stay under 300ms. Opens can be slower than closes.
 - Respect `prefers-reduced-motion`. The global rule already collapses animation for those users.
 - No gradients, no badges, no eyebrow labels. The artwork is the color on the page.
+- Corners are square. The radius token is 0 and components use `rounded-none`. Do not reintroduce `rounded-*` classes.
+- Type is Geist Sans. Numbers and stats use Geist Mono.
 
 ## Theme
 

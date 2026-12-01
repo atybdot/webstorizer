@@ -66,7 +66,7 @@ export function Settings({
   const preset = findPreset(adjustments.preset);
 
   return (
-    <aside className="rounded-3xl border bg-card p-5">
+    <aside className="rounded-none border bg-card p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium">Settings</h2>
         <Button variant="ghost" size="xs" onClick={onReset}>
@@ -175,7 +175,7 @@ export function Settings({
         {!running && !result ? (
           <kbd
             aria-hidden="true"
-            className="rounded bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-xs font-normal"
+            className="rounded-none bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-xs font-normal"
           >
             {shortcut}
           </kbd>
@@ -213,7 +213,7 @@ export function Settings({
               return (
                 <span
                   key={`${color.fill}-${index}`}
-                  className="size-4 rounded-full ring-1 ring-foreground/15 ring-inset"
+                  className="size-4 rounded-none ring-1 ring-foreground/15 ring-inset"
                   style={{ backgroundColor: color.fill }}
                   title={`${color.fill} · ${color.area_pct.toFixed(1)}%`}
                 />
