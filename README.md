@@ -4,14 +4,14 @@ Turn raster images into clean, editable SVG in the browser. No upload, no accoun
 
 Live at https://webstorizer.atybdot.workers.dev.
 
-The tracing engine is the Rustorizer core, compiled to WebAssembly and run in a Web Worker. Everything happens on the device.
+The tracing engine is the Rustorizer core, compiled to WebAssembly with a real Rayon thread pool and run in a Web Worker. Everything happens on the device.
 
 ## Stack
 
 - Astro 7 with a single React island for the tool
 - React 19, Tailwind CSS 4, shadcn/ui on Base UI
 - ui-sdk for the preview tabs
-- Rust `vector-core` compiled to `wasm32-unknown-unknown`
+- Rust `vector-core` compiled to `wasm32-unknown-unknown` with `wasm-bindgen-rayon`
 - Vite+ for Oxlint, Oxfmt, and Vitest
 - `cf` (Cloudflare CLI) for deploy
 
@@ -24,15 +24,17 @@ pnpm dev
 
 Open http://localhost:4321.
 
+Dev and preview serve COOP and COEP, because the threaded wasm needs `SharedArrayBuffer`.
+
 ## Build the engine
 
-The compiled module is checked in at `src/assets/vector-core.wasm`. Rebuild it after changing `rust/`:
+The generated package is checked in at `src/lib/engine/pkg`. Rebuild it after changing `rust/`:
 
 ```sh
 pnpm wasm
 ```
 
-This needs a Rust toolchain and the `wasm32-unknown-unknown` target. The script installs the target if it is missing.
+This installs the pinned nightly toolchain (`nightly-2025-11-15`), rebuilds std with atomics, and runs `wasm-pack` in web mode. It needs `rustup` and takes a few minutes the first time.
 
 ## Deploy
 
@@ -47,29 +49,52 @@ Sign in once with `cf auth login`.
 ## How the tool works
 
 1. `prepareImage` decodes the file through `createImageBitmap`, applies EXIF orientation, and caps the long edge at 1600px. Lossless sources stay PNG, everything else becomes WebP.
-2. The bytes and a JSON config go to `src/lib/engine/worker.ts`, which instantiates the wasm module once and keeps it warm.
+2. The bytes and a JSON config go to `src/lib/engine/worker.ts`, which initializes the wasm module once, starts the Rayon pool with up to 8 threads, and keeps both warm.
 3. The engine returns the full `VectorizeResult`: SVG markup, palette, timings, and the detected category.
 4. The SVG renders through an object URL so no untrusted markup is injected into the page.
 
-The wasm ABI is a small C surface in `rust/wasm/src/lib.rs`: `alloc`, `free`, `vectorize`, `out_ptr`, `out_len`. One call at a time, on one worker. Cancel terminates the worker and the next run boots a fresh one.
+The worker calls `vectorize_json` from `rust/wasm/src/lib.rs`. One call at a time. Cancel terminates the worker and its thread pool, and the next run boots a fresh one.
+
+## Agent tools
+
+The page exposes five tools:
+
+| Tool              | What it does                                  |
+| ----------------- | --------------------------------------------- |
+| `vectorize_image` | Fetch an image URL or data URL and trace it   |
+| `revectorize`     | Run the current image again with new settings |
+| `get_state`       | Read the current image, settings, and result  |
+| `get_svg`         | Return the full SVG markup                    |
+| `clear_image`     | Remove the current image and result           |
+
+They register with WebMCP through `document.modelContext.registerTool` or `navigator.modelContext.registerTool` where the browser provides it. The same API is on `window.webstorizer` for agents that can run page scripts:
+
+```js
+await window.webstorizer.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
+await window.webstorizer.getSvg();
+```
+
+`image_url` must be a CORS-enabled http(s) URL or a data URL. The tools return JSON and report failures as `{ ok: false, error }`.
 
 ## Limits
 
 - 25 MB per file.
 - Images are scaled to 1600px on the long edge before tracing.
-- Photos take several seconds. The worker keeps the UI responsive.
-- The wasm build is single threaded. `public/_headers` already sends COOP and COEP, so `wasm-bindgen-rayon` can be added later without changing hosting.
+- Up to 8 wasm threads, capped from `navigator.hardwareConcurrency`.
+- Threads require cross-origin isolation. `public/_headers` sends COOP and COEP in production.
+- Photos can take several seconds. The worker keeps the UI responsive.
 
 ## Layout
 
 ```
 src/components/workbench/   the tool island
-src/lib/engine/             wasm loader, worker, and types
+src/lib/agent/              WebMCP tools and window API
+src/lib/engine/             wasm package, worker, and types
 src/lib/image.ts            decode, downscale, download
 src/pages/index.astro       page shell and copy
 rust/vector-core/           vendored engine (MIT, see NOTICE)
-rust/wasm/                  browser ABI
-scripts/build-wasm.sh       cargo build and copy
+rust/wasm/                  wasm-bindgen surface
+scripts/build-wasm.sh       nightly + wasm-pack build
 ```
 
 ## License

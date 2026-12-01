@@ -2,17 +2,27 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-target="wasm32-unknown-unknown"
+toolchain="nightly-2025-11-15"
 
-if ! rustup target list --installed | grep -qx "$target"; then
-  echo "Installing Rust target $target"
-  rustup target add "$target"
+if ! rustup toolchain list | grep -q "$toolchain"; then
+  echo "Installing Rust $toolchain with rust-src and wasm32-unknown-unknown"
+  rustup toolchain install "$toolchain" --profile minimal --component rust-src --target wasm32-unknown-unknown
 fi
 
-echo "Building vector-core for $target"
-cd "$root/rust"
-cargo build --release -p webstorizer-wasm --target "$target"
+echo "Building the threaded engine with wasm-pack"
+cd "$root/rust/wasm"
+pnpm exec wasm-pack build \
+  --target web \
+  --out-name webstorizer_wasm \
+  --out-dir "$root/src/lib/engine/pkg"
 
-mkdir -p "$root/src/assets"
-cp "$root/rust/target/$target/release/webstorizer_wasm.wasm" "$root/src/assets/vector-core.wasm"
-echo "Wrote src/assets/vector-core.wasm ($(du -h "$root/src/assets/vector-core.wasm" | cut -f1))"
+# The worker helper imports the package directory. Give it an index to resolve.
+cat > "$root/src/lib/engine/pkg/index.js" <<'EOF'
+export * from "./webstorizer_wasm.js";
+export { default } from "./webstorizer_wasm.js";
+EOF
+
+# wasm-pack writes a .gitignore with `*`. The package is committed here.
+rm -f "$root/src/lib/engine/pkg/.gitignore"
+
+echo "Wrote src/lib/engine/pkg ($(du -h "$root/src/lib/engine/pkg/webstorizer_wasm_bg.wasm" | cut -f1))"

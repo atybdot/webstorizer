@@ -3,6 +3,7 @@ import type { EngineRequest, EngineResponse, VectorizeConfig, VectorizeResult } 
 export interface RunOutput {
   result: VectorizeResult;
   elapsedMs: number;
+  threads: number;
 }
 
 interface Pending {
@@ -61,7 +62,11 @@ export class Vectorizer {
       this.pending.delete(response.id);
 
       if (response.ok) {
-        pending.resolve({ result: response.result, elapsedMs: response.elapsedMs });
+        pending.resolve({
+          result: response.result,
+          elapsedMs: response.elapsedMs,
+          threads: response.threads,
+        });
       } else {
         pending.reject(new Error(response.error));
       }

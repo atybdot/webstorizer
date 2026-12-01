@@ -88,5 +88,17 @@ export interface EngineRequest {
 }
 
 export type EngineResponse =
-  | { id: number; ok: true; result: VectorizeResult; elapsedMs: number }
-  | { id: number; ok: false; error: string; elapsedMs: number };
+  | {
+      id: number;
+      ok: true;
+      result: VectorizeResult;
+      elapsedMs: number;
+      threads: number;
+    }
+  | {
+      id: number;
+      ok: false;
+      error: string;
+      elapsedMs: number;
+      threads: number;
+    };

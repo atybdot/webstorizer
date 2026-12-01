@@ -6,6 +6,16 @@ import { prepareImage, type PreparedImage } from "@/lib/image";
 
 export type Status = "empty" | "ready" | "running" | "done" | "error";
 
+export type RunOutcome =
+  | {
+      ok: true;
+      result: VectorizeResult;
+      elapsedMs: number;
+      threads: number;
+      svgUrl: string;
+    }
+  | { ok: false; error: string };
+
 export interface VectorizerState {
   image: PreparedImage | null;
   result: VectorizeResult | null;
@@ -13,6 +23,7 @@ export interface VectorizerState {
   status: Status;
   error: string | null;
   lastMs: number | null;
+  threads: number | null;
   lastConfigKey: string | null;
 }
 
@@ -23,6 +34,7 @@ const EMPTY: VectorizerState = {
   status: "empty",
   error: null,
   lastMs: null,
+  threads: null,
   lastConfigKey: null,
 };
 
@@ -56,17 +68,19 @@ export function useVectorizer() {
         status: "ready",
         error: null,
         lastMs: null,
+        threads: null,
         lastConfigKey: null,
       });
+      return prepared;
     },
     [release],
   );
 
   const run = useCallback(
-    async (config: VectorizeConfig) => {
+    async (config: VectorizeConfig): Promise<RunOutcome> => {
       const image = imageRef.current;
       if (!image) {
-        return;
+        return { ok: false, error: "No image loaded." };
       }
 
       engine.current ??= new Vectorizer();
@@ -74,7 +88,10 @@ export function useVectorizer() {
       setState((previous) => ({ ...previous, status: "running", error: null }));
 
       try {
-        const { result, elapsedMs } = await engine.current.run(image.bytes.slice(0), config);
+        const { result, elapsedMs, threads } = await engine.current.run(
+          image.bytes.slice(0),
+          config,
+        );
         const url = URL.createObjectURL(
           new Blob([result.document.svg], { type: "image/svg+xml;charset=utf-8" }),
         );
@@ -88,8 +105,11 @@ export function useVectorizer() {
           status: "done",
           error: null,
           lastMs: elapsedMs,
+          threads,
           lastConfigKey: configKey,
         }));
+
+        return { ok: true, result, elapsedMs, threads, svgUrl: url };
       } catch (error) {
         const message = error instanceof Error ? error.message : "Vectorization failed";
         if (message === "Cancelled") {
@@ -97,9 +117,10 @@ export function useVectorizer() {
             ...previous,
             status: previous.result ? "done" : previous.image ? "ready" : "empty",
           }));
-          return;
+          return { ok: false, error: "Cancelled" };
         }
         setState((previous) => ({ ...previous, status: "error", error: message }));
+        return { ok: false, error: message };
       }
     },
     [release],

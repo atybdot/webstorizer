@@ -38,4 +38,13 @@ ui-sdk parts are unstyled. Style them with Tailwind using their real state attri
 - `VectorizeConfig` is a partial JSON object. Rust fills the rest with defaults.
 - Colors serialize as hex strings, not objects.
 - `timings.total_ms` is always `0` on wasm because the engine has no clock. The UI measures wall time in JS.
-- Keep the worker protocol in `src/lib/engine/types.ts` in sync with `rust/wasm/src/lib.rs`.
+- The wasm crate exposes `vectorize_json` and `thread_count` through wasm-bindgen, plus `init_thread_pool` from wasm-bindgen-rayon. Keep `src/lib/engine/types.ts` in sync.
+- The worker starts the pool with up to 8 threads. Threads need COOP and COEP. `astro.config.mjs` adds them in dev, `public/_headers` in production.
+- Rebuilding wasm needs the pinned nightly toolchain and `wasm-pack`. Do not replace this with a stable build, or atomics and std threads will not compile.
+
+## Agent tools
+
+- `src/lib/agent/tools.ts` holds the pure tool definitions. `src/lib/agent/webmcp.ts` registers them.
+- The same tools are on `window.webstorizer` for agents without WebMCP.
+- Tool failures return `{ ok: false, error }`. Do not throw out of a tool.
+- `vectorize_image` accepts only http(s), data, or blob URLs. Remote images must allow CORS.

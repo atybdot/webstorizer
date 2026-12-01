@@ -31,6 +31,7 @@ interface SettingsProps {
   error: string | null;
   label: string;
   shortcut: string;
+  threads: number | null;
   onChange: (next: Adjustments) => void;
   onPreset: (preset: PresetId) => void;
   onReset: () => void;
@@ -58,6 +59,7 @@ export function Settings({
   error,
   label,
   shortcut,
+  threads,
   onChange,
   onPreset,
   onReset,
@@ -196,7 +198,9 @@ export function Settings({
 
       <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
         <CpuIcon className="size-3.5" strokeWidth={1.75} aria-hidden />
-        Runs in a worker on your device.
+        {threads && threads > 1
+          ? `Runs on ${threads} threads in your browser.`
+          : "Runs in a worker on your device."}
       </p>
 
       {result && result.colors.length > 0 ? (
