@@ -80,7 +80,7 @@ export function Preview({
               aria-label="Preview mode"
               className="relative grid grid-cols-2 rounded-full border border-border/70 bg-muted p-0.5"
             >
-              <TabsIndicator className="preview-indicator absolute inset-y-0.5 rounded-full bg-card shadow-xs transition-transform duration-250 ease-smooth-out" />
+              <TabsIndicator className="preview-indicator absolute inset-y-0.5 rounded-full bg-control shadow-xs transition-transform duration-250 ease-smooth-out" />
               <TabsTab
                 value="original"
                 className="relative z-10 h-7 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out-strong aria-selected:text-foreground hover:text-foreground"

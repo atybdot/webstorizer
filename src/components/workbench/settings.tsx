@@ -213,7 +213,7 @@ export function Settings({
               return (
                 <span
                   key={`${color.fill}-${index}`}
-                  className="size-4 rounded-full ring-1 ring-black/10 ring-inset"
+                  className="size-4 rounded-full ring-1 ring-foreground/15 ring-inset"
                   style={{ backgroundColor: color.fill }}
                   title={`${color.fill} · ${color.area_pct.toFixed(1)}%`}
                 />

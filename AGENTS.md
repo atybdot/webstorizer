@@ -25,6 +25,12 @@ ui-sdk parts are unstyled. Style them with Tailwind using their real state attri
 - Respect `prefers-reduced-motion`. The global rule already collapses animation for those users.
 - No gradients, no badges, no eyebrow labels. The artwork is the color on the page.
 
+## Theme
+
+- The theme is a `dark` class on `<html>`. `src/layouts/base.astro` sets it in an inline head script before first paint, reading `localStorage.theme` and falling back to the system preference.
+- `src/components/theme-toggle.astro` toggles the class, updates `localStorage`, the button label, and the `theme-color` meta tag.
+- Every color should use a token so both themes work. Do not add `dark:` overrides at the call site unless the value is genuinely separate, like an image treatment.
+
 ## Engine contract
 
 - `VectorizeConfig` is a partial JSON object. Rust fills the rest with defaults.

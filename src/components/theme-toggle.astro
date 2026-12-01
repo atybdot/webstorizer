@@ -1,0 +1,98 @@
+---
+// The label and title are synced by the script below on load.
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Switch to dark theme"
+  title="Switch to dark theme"
+  class="relative grid size-8 place-items-center rounded-full text-muted-foreground transition-colors duration-150 ease-out-strong hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+>
+  <svg
+    class="theme-icon theme-icon-sun"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+  <svg
+    class="theme-icon theme-icon-moon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+</button>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector("[data-theme-toggle]");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function apply(dark, persist) {
+    root.classList.toggle("dark", dark);
+    root.style.colorScheme = dark ? "dark" : "light";
+
+    const label = dark ? "Switch to light theme" : "Switch to dark theme";
+    button?.setAttribute("aria-label", label);
+    button?.setAttribute("title", label);
+
+    if (meta) {
+      meta.setAttribute("content", dark ? "#0b0b0a" : "#fcfcfb");
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem("theme", dark ? "dark" : "light");
+      } catch {
+        // Private mode can refuse storage. The class still applies.
+      }
+    }
+  }
+
+  apply(root.classList.contains("dark"), false);
+
+  button?.addEventListener("click", () => {
+    const dark = !root.classList.contains("dark");
+
+    if (!reduceMotion.matches) {
+      root.classList.add("theme-transition");
+      window.setTimeout(() => root.classList.remove("theme-transition"), 260);
+    }
+
+    apply(dark, true);
+  });
+
+  media.addEventListener("change", (event) => {
+    let stored = null;
+    try {
+      stored = localStorage.getItem("theme");
+    } catch {
+      // Ignore storage failures.
+    }
+    if (!stored) {
+      apply(event.matches, false);
+    }
+  });
+</script>
